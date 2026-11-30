@@ -7,11 +7,11 @@ Version commune des parties de Nada, Adam, Loann et Malek. Le point de départ e
 Depuis GitHub, cloner la branche du groupe ou télécharger son ZIP. Après extraction, ouvrir un terminal dans `projet-avance`, au même niveau que ce README. Aucun chemin n'est à modifier dans les sources.
 
 ```sh
-git clone --branch phase3 https://github.com/nadaaraba/projet-avance.git
+git clone --branch phase5 https://github.com/nadaaraba/projet-avance.git
 cd projet-avance
 ```
 
-Le groupe utilise une branche par phase : `phase1` (version commune de la phase 1), `phase2`, `phase3`, `phase4` et `phase5`. Chaque branche contient aussi les phases précédentes. Voir [Phase 2 — RSA avec GMP](#phase-2--rsa-avec-gmp) et [Phase 3 — interprète et annuaire de clefs](#phase-3--interprète-et-annuaire-de-clefs).
+Le groupe utilise une branche par phase : `phase1` (version commune de la phase 1), `phase2`, `phase3`, `phase4` et `phase5`. Chaque branche contient aussi les phases précédentes ; `phase5`, la branche par défaut du dépôt, contient le projet complet. Voir [Phase 2 — RSA avec GMP](#phase-2--rsa-avec-gmp) et [Phase 3 — interprète et annuaire de clefs](#phase-3--interprète-et-annuaire-de-clefs).
 
 ## Compiler et tester
 
