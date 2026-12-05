@@ -40,7 +40,7 @@ int main(void) {
 
     // 1. Generation des cles avec Rabin
     printf("=== 1. Generation des cles ===\n");
-    if (!VERIF(gen_keypair(&kp, max_prime) == 0)) {
+    if (!VERIF(gen_keypair(&kp, max_prime) == RSA_SUCCES)) {
         close_log();
         return bilan_final(NOM_BILAN);
     }
@@ -50,8 +50,8 @@ int main(void) {
     // 2. Sauvegarde et chargement
     printf("=== 2. Sauvegarde et chargement des cles ===\n");
     keyPair_t kp_loaded;
-    VERIF(saveKeyPair("keys_test.txt", &kp));
-    if (VERIF(loadKeyPair("keys_test.txt", &kp_loaded))) {
+    VERIF(saveKeyPair("keys_test.txt", &kp) == RSA_SUCCES);
+    if (VERIF(loadKeyPair("keys_test.txt", &kp_loaded) == RSA_SUCCES)) {
         printKeyHex(&kp_loaded.pubKey, "Chargee Publique");
         VERIF(kp_loaded.pubKey.E == kp.pubKey.E && kp_loaded.pubKey.N == kp.pubKey.N &&
               kp_loaded.privKey.E == kp.privKey.E && kp_loaded.privKey.N == kp.privKey.N);
@@ -70,20 +70,20 @@ int main(void) {
         close_log();
         return bilan_final(NOM_BILAN);
     }
-    VERIF(encryptFile("msg_clair.txt", "msg_chiffre.txt", &kp.pubKey));
-    VERIF(decryptFile("msg_chiffre.txt", "msg_dechiffre.txt", &kp.privKey));
+    VERIF(encryptFile("msg_clair.txt", "msg_chiffre.txt", &kp.pubKey) == RSA_SUCCES);
+    VERIF(decryptFile("msg_chiffre.txt", "msg_dechiffre.txt", &kp.privKey) == RSA_SUCCES);
     VERIF(sameFile("msg_clair.txt", "msg_dechiffre.txt"));
 
     // 4. Base64 du chiffre
     printf("=== 4. Conversion Base64 ===\n");
-    VERIF(file_to_base64("msg_chiffre.txt", "msg_chiffre.b64") == 0);
-    VERIF(base64_to_file("msg_chiffre.b64", "msg_recup.bin") == 0);
+    VERIF(file_to_base64("msg_chiffre.txt", "msg_chiffre.b64") == RSA_SUCCES);
+    VERIF(base64_to_file("msg_chiffre.b64", "msg_recup.bin") == RSA_SUCCES);
     VERIF(sameFile("msg_chiffre.txt", "msg_recup.bin"));
 
     // 5. Tests des modules : chacun affiche son propre bilan
     printf("=== 5. Tests des modules ===\n");
     VERIF(tester_chiffrement_adam(".") == 0);
-    VERIF(test_base64() == 1);
+    VERIF(test_base64() == 0);
 
     base64_cleanup();
     close_log();

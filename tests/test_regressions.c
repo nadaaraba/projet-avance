@@ -131,9 +131,9 @@ static void testKeys(void) {
     VERIF(keypair_valide(&known_keys));
     VERIF(save_keypair("valid.key", &known_keys) == 0);
     keyPair_t loaded = {{0, 0}, {0, 0}};
-    VERIF(loadKeyPair("valid.key", &loaded) == 1);
+    VERIF(loadKeyPair("valid.key", &loaded) == RSA_SUCCES);
     VERIF(sameKeys(&known_keys, &loaded));
-    VERIF(saveKeyPair("other.key", &known_keys) == 1);
+    VERIF(saveKeyPair("other.key", &known_keys) == RSA_SUCCES);
     VERIF(load_keypair("other.key", &loaded) == 0);
     VERIF(sameKeys(&known_keys, &loaded));
 
@@ -211,25 +211,25 @@ static void testFiles(void) {
     for (size_t i = 0; i < sizeof sizes / sizeof sizes[0]; i++) {
         size_t n = sizes[i];
         VERIF(writeFile("source.bin", data, n));
-        VERIF(encryptFile("source.bin", "cipher.bin", &known_keys.pubKey) == 1);
+        VERIF(encryptFile("source.bin", "cipher.bin", &known_keys.pubKey) == RSA_SUCCES);
         VERIF(fileSize("cipher.bin") == (long)(8 * n));
         VERIF(file_to_base64("cipher.bin", "cipher.b64") == 0);
         VERIF(fileSize("cipher.b64") == (long)(4 * ((8 * n + 2) / 3)));
         VERIF(base64_to_file("cipher.b64", "recup.bin") == 0);
-        VERIF(decryptFile("recup.bin", "return.bin", &known_keys.privKey) == 1);
+        VERIF(decryptFile("recup.bin", "return.bin", &known_keys.privKey) == RSA_SUCCES);
         VERIF(fileEquals("return.bin", data, n));
     }
     free(data);
 
     VERIF(writeFile("same.bin", "ABC", 3));
-    VERIF(encryptFile("same.bin", "same.bin", &known_keys.pubKey) == 1);
-    VERIF(decryptFile("same.bin", "same.bin", &known_keys.privKey) == 1);
+    VERIF(encryptFile("same.bin", "same.bin", &known_keys.pubKey) == RSA_SUCCES);
+    VERIF(decryptFile("same.bin", "same.bin", &known_keys.privKey) == RSA_SUCCES);
     VERIF(fileEquals("same.bin", "ABC", 3));
     VERIF(writeFile("preserve.bin", "CONSERVER", 9));
-    VERIF(encryptFile("absent/source.bin", "preserve.bin", &known_keys.pubKey) == 0);
+    VERIF(encryptFile("absent/source.bin", "preserve.bin", &known_keys.pubKey) == RSA_ERREUR_FICHIER);
     VERIF(fileEquals("preserve.bin", "CONSERVER", 9));
     VERIF(writeFile("bad.bin", "1234567", 7));
-    VERIF(decryptFile("bad.bin", "preserve.bin", &known_keys.privKey) == 0);
+    VERIF(decryptFile("bad.bin", "preserve.bin", &known_keys.privKey) == RSA_ERREUR_CHIFFRE);
     VERIF(fileEquals("preserve.bin", "CONSERVER", 9));
     VERIF(writeFile("bad.b64", "!!!!", 4));
     VERIF(base64_to_file("bad.b64", "preserve.bin") == RSA_ERREUR_FORMAT);

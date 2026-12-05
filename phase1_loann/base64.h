@@ -22,6 +22,7 @@ int file_to_base64(const char *in, const char *out);
 
 int base64_to_file(const char *in, const char *out);
 
+/* Tests du module : 0 si tous passent, 1 sinon (comme tester_chiffrement_adam). */
 int test_base64(void);
 
 /* Les tableaux Base64 sont stricts ; les fichiers acceptent les espaces et retours ligne. */

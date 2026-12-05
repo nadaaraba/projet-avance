@@ -9,6 +9,7 @@
 #include "../phase1_nada/rsa_common_header.h"
 #include "../phase1_nada/phase1/phase1.h"
 #include "base64.h"
+#include "../phase1_adam/chiffrement.h"   /* codes de retour communs RSA_* */
 #include "../tests/bilan.h"   /* format commun des tests */
 
 static int test_type(const void *data, size_t size) {
@@ -48,14 +49,14 @@ int test_base64(void) {
     const char *f_b64 = "test_out.b64";
     const char *f_res = "test_restored.bin";
     FILE *f = fopen(f_in, "wb");
-    if (!VERIF(f != NULL)) return bilan_final("Phase 1 - Base64") == EXIT_SUCCESS;
+    if (!VERIF(f != NULL)) return bilan_final("Phase 1 - Base64");
     uint8_t dummy_data[256];
     for (int i = 0; i < 256; i++) dummy_data[i] = (uint8_t)i;
     int write_error = fwrite(dummy_data, 1, 256, f) != 256;
     if (fclose(f) != 0) write_error = 1;
     VERIF(!write_error);
-    VERIF(file_to_base64(f_in, f_b64) == 0);
-    VERIF(base64_to_file(f_b64, f_res) == 0);
+    VERIF(file_to_base64(f_in, f_b64) == RSA_SUCCES);
+    VERIF(base64_to_file(f_b64, f_res) == RSA_SUCCES);
 
     // Integrite binaire : les 256 octets et rien de plus
     FILE *f1 = fopen(f_in, "rb");
@@ -68,5 +69,5 @@ int test_base64(void) {
     if (f2 != NULL && fclose(f2) != 0) identical = 0;
     VERIF(identical);
 
-    return bilan_final("Phase 1 - Base64") == EXIT_SUCCESS;
+    return bilan_final("Phase 1 - Base64");
 }

@@ -9,5 +9,5 @@
 int main(void) {
     initialiser_console_utf8();
     /* test_base64 affiche le bilan au format commun (tests/bilan.h) */
-    return test_base64() == 1 ? EXIT_SUCCESS : EXIT_FAILURE;
+    return test_base64() == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

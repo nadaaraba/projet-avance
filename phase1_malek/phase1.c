@@ -17,12 +17,12 @@ void printKeyHex(rsaKey_t *key, const char *name) {
 
 // 2. Sauvegarder une paire de clés dans un fichier
 int saveKeyPair(const char *filename, keyPair_t *kp) {
-    return save_keypair(filename, kp) == 0;
+    return save_keypair(filename, kp);
 }
 
 // 3. Charger une paire de clés depuis un fichier
 int loadKeyPair(const char *filename, keyPair_t *kp) {
-    return load_keypair(filename, kp) == 0;
+    return load_keypair(filename, kp);
 }
 
 // 4. Chiffrer un tableau d'octets
@@ -58,12 +58,12 @@ uint8_t* decryptByteArray(const uint8_t *input, size_t length, rsaKey_t *key, si
 
 // 6. Chiffrer un message lu dans un fichier vers un autre fichier
 int encryptFile(const char *fileIn, const char *fileOut, rsaKey_t *key) {
-    return chiffrer_fichier(fileIn, fileOut, key) == RSA_SUCCES;
+    return chiffrer_fichier(fileIn, fileOut, key);
 }
 
 // 7. Déchiffrer un message lu dans un fichier vers un autre fichier
 int decryptFile(const char *fileIn, const char *fileOut, rsaKey_t *key) {
-    return dechiffrer_fichier(fileIn, fileOut, key) == RSA_SUCCES;
+    return dechiffrer_fichier(fileIn, fileOut, key);
 }
 
 // 8. Convertir un fichier binaire en fichier base64
