@@ -301,7 +301,7 @@ def verifier_registre(chemin):
                  % difficulte, nb_blocs + nb_tx_total)
 
 
-def rejouer_demo():
+def rejouer_demo(afficher=False):
     """Rejoue le script de demonstration (phases 1 a 5) : aucune commande en erreur, resultats attendus."""
     travail = BUILD / "tests" / "demo"
     if travail.is_symlink() or (travail.exists() and travail.resolve() != ROOT / "build" / "tests" / "demo"):
@@ -313,10 +313,19 @@ def rejouer_demo():
     attendus = ("Script termine : 0 commande(s) en erreur.", "Signature valide.",
                 "Integrite verifiee", "revoquee le", "Identite de user1 : alice@exemple.fr")
     manquants = [a for a in attendus if a not in texte]
-    if manquants:
+    if manquants or afficher:
         print(texte, end="", flush=True)
+    if manquants:
         raise RuntimeError("La demonstration ne donne pas : " + ", ".join(manquants))
     bilan_python("Verification Python - demonstration diypg (phases 1 a 5)", len(attendus))
+
+
+def essayer():
+    """Ouvre diypg en mode interactif dans build/essai : les fichiers crees y restent d'une fois sur l'autre."""
+    travail = BUILD / "essai"
+    travail.mkdir(parents=True, exist_ok=True)
+    print("\nDossier de travail : " + str(travail), flush=True)
+    sys.exit(subprocess.run([str(BIN / ("diypg" + EXT))], cwd=travail).returncode)
 
 
 def tester():
@@ -385,13 +394,14 @@ def main():
     configurer_affichage_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="test",
-                        choices=("all", "test", "test-reference", "test-maxprime", "clean"))
+                        choices=("all", "test", "test-reference", "test-maxprime", "diypg", "demo", "clean"))
     action = parser.parse_args().action
     if action == "clean":
         nettoyer()
         return
     outils_locaux()
-    noms = {"test-reference": ["test_base64"], "test-maxprime": ["test_maxprime"]}
+    noms = {"test-reference": ["test_base64"], "test-maxprime": ["test_maxprime"],
+            "diypg": ["diypg"], "demo": ["diypg"]}
     compiler(noms.get(action, PROGRAMMES))
     if action == "test":
         tester()
@@ -399,6 +409,10 @@ def main():
         reference_base64()
     elif action == "test-maxprime":
         etude_maxprime()
+    elif action == "diypg":
+        essayer()
+    elif action == "demo":
+        rejouer_demo(afficher=True)
 
 
 if __name__ == "__main__":

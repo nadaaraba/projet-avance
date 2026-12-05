@@ -184,9 +184,18 @@ test-maxprime: $(BIN)/test_maxprime$(EXE)
 	done
 	@cat build/resultats_maxprime.txt
 
+# Essai direct : diypg en mode interactif, ou rejeu de la demonstration avec toute sa sortie.
+diypg: $(BIN)/diypg$(EXE)
+	@mkdir -p build/essai
+	cd build/essai && ../bin/diypg$(EXE)
+
+demo: $(BIN)/diypg$(EXE)
+	@rm -rf build/tests/demo && mkdir -p build/tests/demo
+	cd build/tests/demo && ../../bin/diypg$(EXE) ../../../tests/demo.txt
+
 clean:
 	rm -rf build
 
 -include $(patsubst %.c,$(OBJ)/%.d,$(SOURCES))
 
-.PHONY: all test test-reference test-maxprime clean
+.PHONY: all test test-reference test-maxprime diypg demo clean

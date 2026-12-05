@@ -50,11 +50,29 @@ Installer les outils de compilation Apple avec `xcode-select --install`, puis [P
 python3 tester.py
 ```
 
+### Essayer tout de suite
+
+Pour lancer le logiciel sans passer par les tests, une seule commande compile `diypg` et l'ouvre :
+
+```sh
+python3 tester.py diypg     # Windows : .\tester.cmd diypg
+```
+
+L'interprète s'ouvre dans `build/essai`, où les fichiers créés restent d'une fois sur l'autre (`save` y enregistre le trousseau, `load` le recharge). Taper `help` pour la liste des commandes, `registre` pour le menu de la blockchain, `quit` pour sortir.
+
+Pour voir tout le parcours des phases 1 à 5 (clefs, chiffrement, Base64, contact, signature, certification, minage, révocation), la démonstration rejoue `tests/demo.txt` et affiche toute sa sortie :
+
+```sh
+python3 tester.py demo      # Windows : .\tester.cmd demo
+```
+
 ### Autres commandes
 
 | Action | Windows | Linux / macOS |
 |---|---|---|
 | Compiler et tout tester | `.\tester.cmd` | `python3 tester.py` |
+| Ouvrir diypg | `.\tester.cmd diypg` | `python3 tester.py diypg` |
+| Rejouer la démonstration | `.\tester.cmd demo` | `python3 tester.py demo` |
 | Compiler seulement | `.\tester.cmd all` | `python3 tester.py all` |
 | Étude MAX_PRIME | `.\tester.cmd test-maxprime` | `python3 tester.py test-maxprime` |
 | Vérifier le lancement après copie | `py -3 tests/test_lancement.py` | `python3 tests/test_lancement.py` |
