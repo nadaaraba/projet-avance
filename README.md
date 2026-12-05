@@ -235,7 +235,7 @@ Le lanceur Python relit toutes les lignes `BILAN`, y compris celles de ses propr
   Phase 1 - Base64                                       9 verifications, 0 echecs
   ...
   Integration - phases 1 a 5                           123 verifications, 0 echecs
-RECAPITULATIF : 28 bilans, 220929 verifications, 0 echecs.
+RECAPITULATIF : 28 bilans, 220932 verifications, 0 echecs.
 ```
 
 La suite a été exécutée localement sous Windows x64 avec GCC 16.2.0. Les résultats des vérifications Windows, Linux et macOS sont à consulter dans l'onglet Actions du dépôt pour le commit testé.
@@ -253,7 +253,7 @@ Mesures faites avec `diypg` compilé par `python3 tester.py` (`-O2`) sur un Appl
 | `signtext` de 10 Mo | 0,1 s | presque tout le temps est le SHA-256 du fichier |
 | minage d'un bloc, difficulté 4 | 0,1 s environ | 65 536 essais de nonce en moyenne ; chaque zéro de plus multiplie le temps par 16 |
 
-La suite complète (`python3 tester.py`, 220 929 vérifications) prend moins d'une minute, compilation comprise (26 s sur la même machine). Les temps varient d'une machine à l'autre ; l'étude de MAX_PRIME de la phase 1 est détaillée dans [Clefs et MAX_PRIME](#clefs-et-max_prime).
+La suite complète (`python3 tester.py`, 220 932 vérifications) prend moins d'une minute, compilation comprise (26 s sur la même machine). Les temps varient d'une machine à l'autre ; l'étude de MAX_PRIME de la phase 1 est détaillée dans [Clefs et MAX_PRIME](#clefs-et-max_prime).
 
 ## Limitations
 
@@ -376,7 +376,7 @@ Tous les modules suivent la même convention, celle des codes d'Adam : une fonct
 | Codes | Valeurs | Origine |
 |---|---|---|
 | `RSA_SUCCES` / `CMD_SUCCES` / `CONTACTS_SUCCES` | 0 | succès |
-| `RSA_*` | -1 à -7 | phases 1 et 2 : chiffrement, Base64, fichiers de clefs (`phase1_adam/chiffrement.h`) |
+| `RSA_*` | -1 à -8 | phases 1 et 2 : chiffrement, Base64, fichiers de clefs, envoi de mail (`phase1_adam/chiffrement.h`) |
 | `CMD_ERREUR_SYNTAXE`, `_ID_INCONNU`, `_TYPE`, `_PAS_DE_PRIVEE`, `_AMBIGU`, `_DOUBLON`, `_MEMOIRE`, `_FORMAT`, `_INCONNUE`, `_SIGNATURE` | -10 à -19 | interprète (`interpreteur.h`) |
 | `CONTACTS_*` | -20 à -30 | contacts (`phase3_adam/contacts.h`), texte avec `contacts_message_erreur` |
 | `BC_ERREUR_*` | -40 à -48 | blockchain et registre (`phase5_blockchain/bc.h`), texte avec `bc_message` |
