@@ -1,6 +1,17 @@
 # DIYPG — phases 1 à 5
 
-DIYPG chiffre, signe et certifie des clefs RSA : RSA avec GMP, Base64, SHA-256 et une blockchain qui sert de registre des clefs publiques, le tout écrit en C. Ce README tient lieu de rapport final : équipe, compilation, librairies, scripts, [performances](#performances) et [limitations](#limitations).
+DIYPG chiffre, signe et certifie des clefs RSA : RSA avec GMP, Base64, SHA-256 et une blockchain qui sert de registre des clefs publiques, le tout écrit en C.
+
+Ce README tient lieu de rapport final :
+
+| Rapport | Section |
+|---|---|
+| Membres de l'équipe | [Équipe](#équipe) |
+| Comment compiler | [Compiler et tester](#compiler-et-tester) (Windows, Linux, macOS) |
+| Librairies à installer | GCC ou Clang, Python 3.9 ou plus, et la bibliothèque [GMP](#installer-gmp) |
+| Scripts à lancer | `tester.py` ou `tester.cmd` (compilation et tests), `Makefile`, [diypg et la démonstration](#essayer-tout-de-suite) |
+| Performances | [Performances](#performances) |
+| Limitations | [Limitations](#limitations) |
 
 ## Équipe
 
