@@ -50,7 +50,7 @@ PROGRAMMES = {
     "test_fichiers_blocs": GMP_RSA + FICHIERS_BLOCS + ["phase2_adam/tests/test_fichiers_blocs.c"],
     "test_blocs_io": ["phase2_adam/tests/test_blocs_io.c"],
     "test_phase2_loann": BASE64 + GMP_RSA + FICHIERS_BLOCS +
-                        ["phase2_loann/base64_v2.c", "tests/test_phase2_loann.c"],
+                        ["phase2_loann/base64_v2.c", "phase2_loann/email_sender.c", "tests/test_phase2_loann.c"],
     "test_interprete": DIYPG + ["phase3_interprete/tests/test_interprete.c"],
     "diypg": DIYPG + ["phase3_interprete/main_diypg.c"],
     "test_digest": DIYPG + ["phase4_digest/tests/test_digest.c"],

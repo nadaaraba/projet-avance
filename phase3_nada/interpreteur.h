@@ -38,7 +38,7 @@ typedef struct {
 
 /*
  * Codes propres a l'interpreteur. Une commande peut aussi renvoyer un code RSA_* de
- * phase1_adam/chiffrement.h (de -1 a -7) quand l'erreur vient du chiffrement ou d'un fichier.
+ * phase1_adam/chiffrement.h (de -1 a -8) quand l'erreur vient du chiffrement ou d'un fichier.
  */
 typedef enum {
     CMD_SUCCES = 0,

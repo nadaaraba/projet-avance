@@ -8,6 +8,7 @@
 #include "../console_utf8.h"
 #include "../phase1_loann/base64.h"
 #include "../phase2_loann/base64_v2.h"
+#include "../phase2_loann/email_sender.h"
 #include "../phase2_nada/gmp_rsa.h"
 #include "bilan.h"   /* format commun des tests */
 
@@ -45,6 +46,13 @@ int main(void)
     VERIFIER(fputs("RElZUEdfUFVCS0VZX1YyIDMgMzM=", fichier) != EOF);
     VERIFIER(fclose(fichier) == 0);
     VERIFIER(import_pubkey_b64("ancien.b64", &importee, type) == RSA_ERREUR_FORMAT);
+
+    /* Envoi par mail : memes codes communs, verifies sans reseau (curl n'est jamais lance ici). */
+    email_config_t sans_serveur = {NULL, NULL, NULL, NULL, "a@exemple.fr", "b@exemple.fr"};
+    email_config_t complet = {"smtp.exemple.fr", "587", NULL, NULL, "a@exemple.fr", "b@exemple.fr"};
+    VERIFIER(send_email_curl_cmd(NULL, "sujet", "piece.b64") == RSA_ERREUR_PARAMETRE);
+    VERIFIER(send_email_curl_cmd(&sans_serveur, "sujet", "piece.b64") == RSA_ERREUR_PARAMETRE);
+    VERIFIER(send_email_curl_cmd(&complet, "sujet", "absente.b64") == RSA_ERREUR_FICHIER);
     VERIFIER(importee.N == publique.N && strcmp(type, "sign") == 0);   /* rien n'est modifie */
 
     fichier = fopen("source.bin", "wb");

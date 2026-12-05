@@ -304,6 +304,7 @@ const char *interprete_message(int code) {
     case RSA_ERREUR_FICHIER: return "Fichier absent, illisible ou impossible a ecrire.";
     case RSA_ERREUR_FORMAT: return "Contenu du fichier invalide (Base64 ou clefs mal formes).";
     case RSA_ERREUR_MEMOIRE: return "Memoire insuffisante.";
+    case RSA_ERREUR_ENVOI: return "Envoi du mail impossible.";
     case CMD_ERREUR_SYNTAXE: return "Syntaxe incorrecte (voir help).";
     case CMD_ERREUR_ID_INCONNU: return "Identificateur inconnu.";
     case CMD_ERREUR_TYPE: return "Type de clef incorrect pour cette commande (crypt ou sign).";

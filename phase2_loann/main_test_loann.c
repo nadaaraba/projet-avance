@@ -4,6 +4,7 @@
 #include <string.h>
 #include "base64_v2.h"
 #include "email_sender.h"
+#include "../phase1_adam/chiffrement.h"   /* codes de retour communs RSA_* */
 #include "../phase1_loann/base64.h"
 #include "../console_utf8.h"
 
@@ -25,7 +26,7 @@ int exemple_envoi(void) {
     };
 
     int status = send_email_curl_cmd(&mail_cfg, "Fichier chiffre DIYPG Phase 2", "test_cipher.b64");
-    if (status == 0) {
+    if (status == RSA_SUCCES) {
         printf("OK\n");
     } else {
         printf("Echec de l'envoi de l'e-mail.\n");

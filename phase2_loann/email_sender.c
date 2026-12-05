@@ -1,15 +1,16 @@
 #include "email_sender.h"
+#include "../phase1_adam/chiffrement.h"   /* codes de retour communs RSA_* */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 int send_email_curl_cmd(const email_config_t *config, const char *subject, const char *attachment_b64_path) {
-    if (!config || !subject || !attachment_b64_path) return -1;
-    if (!config->smtp_server || !config->to || !config->from) return -1;
+    if (!config || !subject || !attachment_b64_path) return RSA_ERREUR_PARAMETRE;
+    if (!config->smtp_server || !config->to || !config->from) return RSA_ERREUR_PARAMETRE;
 
     const char *temp_mail_file = "temp_mail_body.txt";
     FILE *f = fopen(temp_mail_file, "w");
-    if (!f) return -1;
+    if (!f) return RSA_ERREUR_FICHIER;
 
     int write_ok = (fprintf(f, "From: %s\nTo: %s\nSubject: %s\n\n", config->from, config->to, subject) >= 0);
     
@@ -27,7 +28,7 @@ int send_email_curl_cmd(const email_config_t *config, const char *subject, const
     if (fclose(f) != 0) write_ok = 0;
     if (!write_ok) {
         remove(temp_mail_file);
-        return -1;
+        return RSA_ERREUR_FICHIER;
     }
 
     char command[1024];
@@ -55,11 +56,11 @@ int send_email_curl_cmd(const email_config_t *config, const char *subject, const
 
     if (cmd_len < 0 || cmd_len >= (int)sizeof(command)) {
         remove(temp_mail_file);
-        return -1;
+        return RSA_ERREUR_TAILLE;
     }
 
     int ret = system(command);
     remove(temp_mail_file);
 
-    return (ret == 0) ? 0 : -1;
+    return (ret == 0) ? RSA_SUCCES : RSA_ERREUR_ENVOI;
 }

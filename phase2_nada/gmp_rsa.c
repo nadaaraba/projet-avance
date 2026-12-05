@@ -11,10 +11,10 @@ static void u64_vers_mpz(mpz_t z, uint64_t v) {
 
 static int mpz_vers_u64(uint64_t *v, const mpz_t z) {
     size_t n = 0;
-    if (mpz_sgn(z) < 0 || mpz_sizeinbase(z, 2) > 64) return -1;
+    if (mpz_sgn(z) < 0 || mpz_sizeinbase(z, 2) > 64) return RSA_ERREUR_TAILLE;
     *v = 0;
     mpz_export(v, &n, 1, sizeof *v, 0, 0, z);   /* z == 0 : n == 0 et *v reste 0 */
-    return 0;
+    return RSA_SUCCES;
 }
 
 void puissance_mod_n_gmp(mpz_t res, uint64_t a, uint64_t e, uint64_t n) {
@@ -93,7 +93,7 @@ int gen_keys_gmp(rsaKey_t *pub, rsaKey_t *priv, unsigned bits_premier) {
         mpz_add_ui(e, e, 2);
     }
     if (mpz_invert(d, e, phi) == 0 ||
-        mpz_vers_u64(&vn, n) != 0 || mpz_vers_u64(&ve, e) != 0 || mpz_vers_u64(&vd, d) != 0) {
+        mpz_vers_u64(&vn, n) != RSA_SUCCES || mpz_vers_u64(&ve, e) != RSA_SUCCES || mpz_vers_u64(&vd, d) != RSA_SUCCES) {
         res = RSA_ERREUR_CLE;   /* ne devrait jamais arriver */
     } else {
         pub->E = ve;  pub->N = vn;

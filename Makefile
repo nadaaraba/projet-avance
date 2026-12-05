@@ -79,7 +79,7 @@ $(BIN)/test_fichiers_blocs$(EXE): $(patsubst %.c,$(OBJ)/%.o,$(GMP_RSA) $(FICHIER
 
 $(BIN)/test_blocs_io$(EXE): $(OBJ)/phase2_adam/tests/test_blocs_io.o
 
-$(BIN)/test_phase2_loann$(EXE): $(patsubst %.c,$(OBJ)/%.o,$(BASE64) $(GMP_RSA) $(FICHIERS_BLOCS) $(BASE64_V2) tests/test_phase2_loann.c)
+$(BIN)/test_phase2_loann$(EXE): $(patsubst %.c,$(OBJ)/%.o,$(BASE64) $(GMP_RSA) $(FICHIERS_BLOCS) $(BASE64_V2) phase2_loann/email_sender.c tests/test_phase2_loann.c)
 
 $(TESTS_GMP): LDFLAGS += $(GMP_LDFLAGS)
 $(TESTS_GMP): LDLIBS += -lgmp
