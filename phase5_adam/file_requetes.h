@@ -9,12 +9,13 @@ typedef struct {
     noeud_requete_t *fin;
 } file_requetes_t;
 
+/* Erreurs a partir de -50 : pas de collision avec RSA_*, CMD_*, CONTACTS_* ni BC_*. */
 typedef enum {
     FILE_REQUETES_SUCCES = 0,
-    FILE_REQUETES_ERREUR_PARAMETRE = -1,
-    FILE_REQUETES_ERREUR_MEMOIRE = -2,
-    FILE_REQUETES_ERREUR_FICHIER = -3,
-    FILE_REQUETES_ERREUR_FORMAT = -4
+    FILE_REQUETES_ERREUR_PARAMETRE = -50,
+    FILE_REQUETES_ERREUR_MEMOIRE = -51,
+    FILE_REQUETES_ERREUR_FICHIER = -52,
+    FILE_REQUETES_ERREUR_FORMAT = -53
 } file_requetes_resultat_t;
 
 /* Initialiser la file avec {0}. Ajouter copie une demande déjà vérifiée. */

@@ -15,7 +15,7 @@ Les quatre dossiers ont été gardés. Les corrections ont été faites dans une
 
 - Dans `rsa_tools.c`, les calculs RSA ont été gardés. Les petites bornes et les cas 0 et 1 sont maintenant contrôlés. Le tirage utilise plusieurs appels à `rand()`, car un seul ne permettait pas de tester les grandes bornes sous Windows.
 - Les traces ne sont écrites que si le fichier de log est ouvert. Dans `bezout.c`, seuls ce contrôle et les conversions de types dans les assertions ont changé.
-- `gen_keypair` renvoie maintenant 0 ou -1. Il refuse les bornes en dehors de 20 à 65536 pour le chiffrement courant. L'étude MAX_PRIME utilise directement le générateur jusqu'à 5000000.
+- `gen_keypair` renvoie maintenant un code commun `RSA_*` (`RSA_SUCCES` ou `RSA_ERREUR_PARAMETRE`). Il refuse les bornes en dehors de 20 à 65536 pour le chiffrement courant. L'étude MAX_PRIME utilise directement le générateur jusqu'à 5000000.
 - Dans `keys_io.c`, le format de fichier et l'affichage ont été conservés. Les lectures refusent les nombres trop grands, les signes, les données ajoutées et les paires qui ne permettent pas de retrouver les 256 octets. Les erreurs d'écriture et de fermeture sont vérifiées.
 - Les constantes et les déclarations ont été ajoutées dans le `phase1.h` de Nada. Le fichier des types et `log.c` sont restés tels quels.
 - Les deux programmes de test vérifient leurs arguments. Une graine peut être donnée pour refaire les mêmes essais.

@@ -34,9 +34,10 @@ void close_log(void);
 /* ---------- keys_io.c (Nada) ---------- */
 void print_key_hex(const char *label, const rsaKey_t *key);
 void print_keypair_hex(const keyPair_t *kp);
-int  gen_keypair(keyPair_t *kp, uint64_t max_prime);       // 0 = ok, -1 = borne invalide
+/* Codes de retour communs RSA_* (phase1_adam/chiffrement.h), RSA_SUCCES = 0. */
+int  gen_keypair(keyPair_t *kp, uint64_t max_prime);       // RSA_ERREUR_PARAMETRE si borne invalide
 int  keypair_valide(const keyPair_t *kp);
-int  save_keypair(const char *path, const keyPair_t *kp);   // 0 = ok, -1 = erreur
-int  load_keypair(const char *path, keyPair_t *kp);         // 0 = ok, -1 = erreur
+int  save_keypair(const char *path, const keyPair_t *kp);   // PARAMETRE, CLE ou FICHIER
+int  load_keypair(const char *path, keyPair_t *kp);         // PARAMETRE, FICHIER ou FORMAT
 
 #endif

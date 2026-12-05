@@ -14,7 +14,9 @@ typedef enum {
     RSA_ERREUR_CLE = -2,
     RSA_ERREUR_TAILLE = -3,
     RSA_ERREUR_CHIFFRE = -4,
-    RSA_ERREUR_FICHIER = -5
+    RSA_ERREUR_FICHIER = -5,
+    RSA_ERREUR_FORMAT = -6,      /* contenu de fichier mal forme (Base64, clefs) */
+    RSA_ERREUR_MEMOIRE = -7      /* allocation impossible */
 } rsa_resultat_t;
 
 /* La cle doit verifier 0 < E < N et 255 < N <= 2^32. */

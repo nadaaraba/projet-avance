@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../console_utf8.h"
+#include "../phase1_adam/chiffrement.h"   /* codes de retour communs RSA_* */
 
 static int fault = 0;
 
@@ -67,17 +68,17 @@ int main(void) {
     VERIF(writeFile("source.b64", "QUJD"));
     keyPair_t keys = {{17, 3233}, {2753, 3233}};
     fault = 1;
-    VERIF(file_to_base64("source.bin", "output.b64") == -1);
-    VERIF(base64_to_file("source.b64", "output.bin") == -1);
+    VERIF(file_to_base64("source.bin", "output.b64") == RSA_ERREUR_FICHIER);
+    VERIF(base64_to_file("source.b64", "output.bin") == RSA_ERREUR_FICHIER);
     fault = 2;
-    VERIF(file_to_base64("source.bin", "output.b64") == -1);
-    VERIF(base64_to_file("source.b64", "output.bin") == -1);
+    VERIF(file_to_base64("source.bin", "output.b64") == RSA_ERREUR_FICHIER);
+    VERIF(base64_to_file("source.b64", "output.bin") == RSA_ERREUR_FICHIER);
     fault = 3;
-    VERIF(save_keypair("output.key", &keys) == -1);
+    VERIF(save_keypair("output.key", &keys) == RSA_ERREUR_FICHIER);
     fault = 4;
-    VERIF(file_to_base64("source.bin", "output.b64") == -1);
-    VERIF(base64_to_file("source.b64", "output.bin") == -1);
-    VERIF(save_keypair("output.key", &keys) == -1);
+    VERIF(file_to_base64("source.bin", "output.b64") == RSA_ERREUR_FICHIER);
+    VERIF(base64_to_file("source.b64", "output.bin") == RSA_ERREUR_FICHIER);
+    VERIF(save_keypair("output.key", &keys) == RSA_ERREUR_FICHIER);
     fault = 0;
     VERIF(file_to_base64("source.bin", "output.b64") == 0);
     VERIF(base64_to_file("source.b64", "output.bin") == 0);

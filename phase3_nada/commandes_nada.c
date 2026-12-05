@@ -93,6 +93,5 @@ int cmd_savepub(table_clefs_t *table, int argc, char **argv) {
     if (argc != 3 || argv[1] == NULL || argv[2] == NULL) return CMD_ERREUR_SYNTAXE;
     int res = table_resoudre(table, argv[1], &e);
     if (res != CMD_SUCCES) return res;
-    /* export_pubkey_b64 renvoie 0 ou -1 : -1 vient d'une ecriture impossible (parametres deja verifies) */
-    return export_pubkey_b64(argv[2], &e.pub, nom_type(e.type)) == 0 ? CMD_SUCCES : RSA_ERREUR_FICHIER;
+    return export_pubkey_b64(argv[2], &e.pub, nom_type(e.type));   /* code commun RSA_* */
 }

@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../phase1_malek/phase1.h"
+#include "../phase1_adam/chiffrement.h"   /* codes de retour communs RSA_* */
 #include "../console_utf8.h"
 #include "bilan.h"   /* format commun des tests */
 
@@ -151,24 +152,25 @@ static void testKeys(void) {
     for (size_t i = 0; i < sizeof bad_files / sizeof bad_files[0]; i++) {
         loaded = known_keys;
         VERIF(writeFile("bad.key", bad_files[i], strlen(bad_files[i])));
-        VERIF(load_keypair("bad.key", &loaded) == -1);
+        VERIF(load_keypair("bad.key", &loaded) == RSA_ERREUR_FORMAT);
         VERIF(sameKeys(&loaded, &known_keys));
     }
     keyPair_t invalid = {{1, 1}, {1, 1}};
     VERIF(writeFile("preserve.key", "CONSERVER", 9));
-    VERIF(save_keypair("preserve.key", &invalid) == -1);
+    VERIF(save_keypair("preserve.key", &invalid) == RSA_ERREUR_CLE);
     VERIF(fileEquals("preserve.key", "CONSERVER", 9));
-    VERIF(load_keypair(NULL, &loaded) == -1);
-    VERIF(load_keypair("valid.key", NULL) == -1);
-    VERIF(save_keypair("valid.key", NULL) == -1);
+    VERIF(load_keypair(NULL, &loaded) == RSA_ERREUR_PARAMETRE);
+    VERIF(load_keypair("valid.key", NULL) == RSA_ERREUR_PARAMETRE);
+    VERIF(load_keypair("absent.key", &loaded) == RSA_ERREUR_FICHIER);
+    VERIF(save_keypair("valid.key", NULL) == RSA_ERREUR_PARAMETRE);
 
     const uint64_t limits[] = {0, 17, 18, 19, 65537, UINT64_MAX};
     for (size_t i = 0; i < sizeof limits / sizeof limits[0]; i++) {
         loaded = known_keys;
-        VERIF(gen_keypair(&loaded, limits[i]) == -1);
+        VERIF(gen_keypair(&loaded, limits[i]) == RSA_ERREUR_PARAMETRE);
         VERIF(sameKeys(&loaded, &known_keys));
     }
-    VERIF(gen_keypair(NULL, 10000) == -1);
+    VERIF(gen_keypair(NULL, 10000) == RSA_ERREUR_PARAMETRE);
     for (unsigned int i = 0; i < 20; i++) {
         VERIF(gen_keypair(&loaded, 20) == 0);
         VERIF(keypair_valide(&loaded));
@@ -230,7 +232,9 @@ static void testFiles(void) {
     VERIF(decryptFile("bad.bin", "preserve.bin", &known_keys.privKey) == 0);
     VERIF(fileEquals("preserve.bin", "CONSERVER", 9));
     VERIF(writeFile("bad.b64", "!!!!", 4));
-    VERIF(base64_to_file("bad.b64", "preserve.bin") == -1);
+    VERIF(base64_to_file("bad.b64", "preserve.bin") == RSA_ERREUR_FORMAT);
+    VERIF(base64_to_file("absent.b64", "preserve.bin") == RSA_ERREUR_FICHIER);
+    VERIF(file_to_base64(NULL, "preserve.b64") == RSA_ERREUR_PARAMETRE);
     VERIF(fileEquals("preserve.bin", "CONSERVER", 9));
     const char wrapped[] = " Q U\r\nJ\tD \n";
     VERIF(writeFile("wrapped.b64", wrapped, sizeof wrapped - 1));

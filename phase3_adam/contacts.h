@@ -7,7 +7,7 @@
 #define CONTACT_COMMENTAIRE_TAILLE 512u
 
 typedef enum { CONTACT_CRYPT = 1, CONTACT_SIGN = 2 } contact_type_cle_t;
-/* Erreurs a partir de -20 : pas de collision avec RSA_* (-1 a -5) ni CMD_* (-10 a -14). */
+/* Erreurs a partir de -20 : pas de collision avec RSA_* (-1 a -7) ni CMD_* (-10 a -19). */
 typedef enum {
     CONTACTS_SUCCES = 0,
     CONTACTS_COMMANDE_INCONNUE = 1,

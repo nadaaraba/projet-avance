@@ -6,6 +6,7 @@
 #include <ctype.h>
 #include "../rsa_common_header.h"
 #include "phase1.h"
+#include "../../phase1_adam/chiffrement.h"   /* codes de retour communs RSA_* */
 
 /// Format du fichier de clefs (texte, lisible à l'oeil, valeurs en hexadécimal) :
 ///     DIYPG-KEYPAIR 1
@@ -43,30 +44,32 @@ int gen_keypair(keyPair_t *kp, uint64_t max_prime){
   /// \brief génère une paire de clefs (petite enveloppe autour de genKeysRabin du code fourni)
   if (kp==NULL || max_prime<20 || max_prime>MAX_PRIME_PHASE1){
     errno=EINVAL;
-    return -1;
+    return RSA_ERREUR_PARAMETRE;
   }
   genKeysRabin(&kp->pubKey, &kp->privKey, max_prime);
-  return keypair_valide(kp) ? 0 : -1;
+  return keypair_valide(kp) ? RSA_SUCCES : RSA_ERREUR_CLE;
 }
 
 int save_keypair(const char *path, const keyPair_t *kp){
   /// \brief écrit la paire de clefs dans un fichier texte
-  /// \returns 0 si tout s'est bien passé, -1 sinon
-  if (path==NULL || path[0]=='\0' || !keypair_valide(kp))
-    return -1;
+  /// \returns RSA_SUCCES, RSA_ERREUR_PARAMETRE, RSA_ERREUR_CLE (paire invalide) ou RSA_ERREUR_FICHIER
+  if (path==NULL || path[0]=='\0' || kp==NULL)
+    return RSA_ERREUR_PARAMETRE;
+  if (!keypair_valide(kp))
+    return RSA_ERREUR_CLE;
   FILE *f = fopen(path, "w");
   if (f == NULL)
-    return -1;
+    return RSA_ERREUR_FICHIER;
   int ok = fprintf(f, "DIYPG-KEYPAIR 1\n") >= 0 &&
     fprintf(f, "PUB %" PRIx64 " %" PRIx64 "\n",  kp->pubKey.E,  kp->pubKey.N) >= 0 &&
     fprintf(f, "PRIV %" PRIx64 " %" PRIx64 "\n", kp->privKey.E, kp->privKey.N) >= 0;
   if (ferror(f)) ok=0;
   if (fclose(f) != 0)     // fclose peut échouer (disque plein...) : on le vérifie
-    return -1;
-  if (!ok) return -1;
+    return RSA_ERREUR_FICHIER;
+  if (!ok) return RSA_ERREUR_FICHIER;
   // Le fichier contient la clef privée : lecture / écriture réservées à l'utilisateur (rw-------)
-  if (chmod(path, S_IRUSR | S_IWUSR) != 0) return -1;
-  return 0;
+  if (chmod(path, S_IRUSR | S_IWUSR) != 0) return RSA_ERREUR_FICHIER;
+  return RSA_SUCCES;
 }
 
 static int lire_hex(const char *texte, uint64_t *valeur){
@@ -81,11 +84,12 @@ static int lire_hex(const char *texte, uint64_t *valeur){
 
 int load_keypair(const char *path, keyPair_t *kp){
   /// \brief relit une paire de clefs sauvegardée par save_keypair
-  /// \returns 0 si ok, -1 si fichier absent ou mal formé. kp n'est modifié QUE en cas de succès.
-  if (path==NULL || path[0]=='\0' || kp==NULL) return -1;
+  /// \returns RSA_SUCCES, RSA_ERREUR_PARAMETRE, RSA_ERREUR_FICHIER (absent ou illisible) ou
+  ///          RSA_ERREUR_FORMAT (mal formé). kp n'est modifié QUE en cas de succès.
+  if (path==NULL || path[0]=='\0' || kp==NULL) return RSA_ERREUR_PARAMETRE;
   FILE *f = fopen(path, "r");
   if (f == NULL)
-    return -1;
+    return RSA_ERREUR_FICHIER;
 
   char tag[32], nom1[8], nom2[8];
   char version[8], e_pub[32], n_pub[32], e_priv[32], n_priv[32];
@@ -104,13 +108,15 @@ int load_keypair(const char *path, keyPair_t *kp){
     do { c=fgetc(f); } while (c!=EOF && isspace((unsigned char)c));
     if (c!=EOF) ok=0;
   }
-  if (ferror(f)) ok=0;
-  if (fclose(f)!=0) ok=0;
+  int erreur_lecture = ferror(f);
+  if (fclose(f)!=0) erreur_lecture=1;
+  if (erreur_lecture)
+    return RSA_ERREUR_FICHIER;
 
   // Un fichier mal formé ou rempli de zéros ne doit pas donner de "clefs" silencieusement
   if (!ok || !keypair_valide(&tmp))
-    return -1;
+    return RSA_ERREUR_FORMAT;
 
   *kp = tmp;
-  return 0;
+  return RSA_SUCCES;
 }

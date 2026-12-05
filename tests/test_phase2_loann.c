@@ -37,13 +37,14 @@ int main(void)
     VERIFIER(export_pubkey_b64("signature.b64", &publique, "sign") == 0);
     VERIFIER(import_pubkey_b64("signature.b64", &signature, type) == 0);
     VERIFIER(strcmp(type, "sign") == 0 && signature.N == publique.N);
-    VERIFIER(export_pubkey_b64("inconnu.b64", &publique, "autre") == -1);
-    VERIFIER(export_pubkey_b64("inconnu.b64", &publique, NULL) == -1);
+    VERIFIER(export_pubkey_b64("inconnu.b64", &publique, "autre") == RSA_ERREUR_PARAMETRE);
+    VERIFIER(export_pubkey_b64("inconnu.b64", &publique, NULL) == RSA_ERREUR_PARAMETRE);
+    VERIFIER(import_pubkey_b64("absent.b64", &importee, type) == RSA_ERREUR_FICHIER);
     fichier = fopen("ancien.b64", "w");   /* "DIYPG_PUBKEY_V2 3 33" : ancien format, sans type */
     VERIFIER(fichier != NULL);
     VERIFIER(fputs("RElZUEdfUFVCS0VZX1YyIDMgMzM=", fichier) != EOF);
     VERIFIER(fclose(fichier) == 0);
-    VERIFIER(import_pubkey_b64("ancien.b64", &importee, type) == -1);
+    VERIFIER(import_pubkey_b64("ancien.b64", &importee, type) == RSA_ERREUR_FORMAT);
     VERIFIER(importee.N == publique.N && strcmp(type, "sign") == 0);   /* rien n'est modifie */
 
     fichier = fopen("source.bin", "wb");

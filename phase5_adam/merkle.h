@@ -3,10 +3,11 @@
 
 #include "../phase4_digest/digest.h"
 
+/* Erreurs a partir de -60 : pas de collision avec les autres modules. */
 typedef enum {
     MERKLE_SUCCES = 0,
-    MERKLE_ERREUR_PARAMETRE = -1,
-    MERKLE_ERREUR_MEMOIRE = -2
+    MERKLE_ERREUR_PARAMETRE = -60,
+    MERKLE_ERREUR_MEMOIRE = -61
 } merkle_resultat_t;
 
 /* Les feuilles sont les empreintes SHA-256 de 32 octets, dans l'ordre des transactions.

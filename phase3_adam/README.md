@@ -61,7 +61,7 @@ ne modifie pas le contact. E et N sont saisis en hexadécimal, avec ou sans 0x.
 Le retour 0 indique un succès. Le retour 1, CONTACTS_COMMANDE_INCONNUE, signifie
 que la commande doit être traitée par l'interpréteur V1. Les autres retours
 sont négatifs, de -20 à -30, pour ne pas se confondre avec les codes RSA_*
-(-1 à -5) et CMD_* (-10 à -14) ; contacts_message_erreur donne leur texte.
+(-1 à -7) et CMD_* (-10 à -19) ; contacts_message_erreur donne leur texte.
 La commande show est traitée par cmd_show dans phase3_nada.
 
 Pour chiffrer vers un contact, contacts_resoudre avec CONTACT_CRYPT fournit

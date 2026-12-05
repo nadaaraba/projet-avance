@@ -72,7 +72,7 @@ static int cmd_newkeys(interprete_t *it, int argc, char **argv) {
 static int cmd_base64(int argc, char **argv, int vers_base64) {
     if (argc != 3) return CMD_ERREUR_SYNTAXE;
     int res = vers_base64 ? file_to_base64(argv[1], argv[2]) : base64_to_file(argv[1], argv[2]);
-    return res == 0 ? CMD_SUCCES : RSA_ERREUR_FICHIER;
+    return res;   /* code commun RSA_* (RSA_SUCCES vaut CMD_SUCCES) */
 }
 
 /* ---------- save / load : fichier chiffre avec une clef par defaut (interprete.pdf) ---------- */
@@ -294,7 +294,7 @@ int interprete_ligne(interprete_t *it, char *ligne, FILE *entree, FILE *sortie) 
 
 const char *interprete_message(int code) {
     if (code <= BC_ERREUR_PARAMETRE && code >= BC_ERREUR_COMPTE) return bc_message(code);   /* phase 5 */
-    if (code <= CONTACTS_ERREUR_PARAMETRE) return contacts_message_erreur(code);
+    if (code <= CONTACTS_ERREUR_PARAMETRE && code >= CONTACTS_ERREUR_PRIVEE) return contacts_message_erreur(code);
     switch (code) {
     case CMD_SUCCES: return "Succes.";
     case RSA_ERREUR_PARAMETRE: return "Parametre invalide.";
@@ -302,6 +302,8 @@ const char *interprete_message(int code) {
     case RSA_ERREUR_TAILLE: return "Taille invalide.";
     case RSA_ERREUR_CHIFFRE: return "Fichier chiffre invalide ou mauvaise clef.";
     case RSA_ERREUR_FICHIER: return "Fichier absent, illisible ou impossible a ecrire.";
+    case RSA_ERREUR_FORMAT: return "Contenu du fichier invalide (Base64 ou clefs mal formes).";
+    case RSA_ERREUR_MEMOIRE: return "Memoire insuffisante.";
     case CMD_ERREUR_SYNTAXE: return "Syntaxe incorrecte (voir help).";
     case CMD_ERREUR_ID_INCONNU: return "Identificateur inconnu.";
     case CMD_ERREUR_TYPE: return "Type de clef incorrect pour cette commande (crypt ou sign).";
