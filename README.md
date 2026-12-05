@@ -1,6 +1,17 @@
 # DIYPG — phases 1 à 5
 
-Version commune des parties de Nada, Adam, Loann et Malek. Le point de départ est le commit `3772eaba` de la branche `phase1`.
+DIYPG chiffre, signe et certifie des clefs RSA : RSA avec GMP, Base64, SHA-256 et une blockchain qui sert de registre des clefs publiques, le tout écrit en C. Ce README tient lieu de rapport final : équipe, compilation, librairies, scripts, [performances](#performances) et [limitations](#limitations).
+
+## Équipe
+
+Projet avancé, Licence Informatique, Université Toulouse III, 2026.
+
+- Nada ARABA
+- Adam AYADI
+- Loann MARQUISÉ
+- Malek GHANNOUCHI
+
+Le point de départ de la version commune est le commit `3772eaba` de la branche `phase1`.
 
 ## Récupérer le projet
 
@@ -225,10 +236,33 @@ Le lanceur Python relit toutes les lignes `BILAN`, y compris celles de ses propr
   Phase 1 - Base64                                       9 verifications, 0 echecs
   ...
   Integration - phases 1 a 5                           123 verifications, 0 echecs
-RECAPITULATIF : 28 bilans, 220927 verifications, 0 echecs.
+RECAPITULATIF : 28 bilans, 220929 verifications, 0 echecs.
 ```
 
 La suite a été exécutée localement sous Windows x64 avec GCC 16.2.0. Les résultats des vérifications Windows, Linux et macOS sont à consulter dans l'onglet Actions du dépôt pour le commit testé.
+
+## Performances
+
+Mesures faites avec `diypg` compilé par `python3 tester.py` (`-O2`) sur un Apple M1, avec un fichier aléatoire de 10 Mo :
+
+| Opération | Temps | Remarque |
+|---|---|---|
+| `newkeys` (clefs GMP, N < 2^64) | moins d'1 ms par clef | premiers de 17 à 31 bits |
+| `crypt` de 10 Mo | 1,6 s | le chiffré fait le double du clair (blocs de 4 octets chiffrés sur 8) |
+| `uncrypt` de 10 Mo | 2,4 s | fichier retrouvé à l'octet près |
+| `bin-2b64` puis `b64-2bin` de 10 Mo | 0,05 s | le Base64 est 33 % plus gros |
+| `signtext` de 10 Mo | 0,1 s | presque tout le temps est le SHA-256 du fichier |
+| minage d'un bloc, difficulté 4 | 0,1 s environ | 65 536 essais de nonce en moyenne ; chaque zéro de plus multiplie le temps par 16 |
+
+La suite complète (`python3 tester.py`, 220 929 vérifications) prend moins d'une minute, compilation comprise (26 s sur la même machine). Les temps varient d'une machine à l'autre ; l'étude de MAX_PRIME de la phase 1 est détaillée dans [Clefs et MAX_PRIME](#clefs-et-max_prime).
+
+## Limitations
+
+- **Sécurité pédagogique.** Comme le demande le sujet, N tient sur 64 bits : une telle clef se factorise en un instant. Le chiffrement se fait bloc par bloc, sans remplissage aléatoire : deux blocs identiques donnent le même chiffré. Le générateur aléatoire de GMP utilisé pour les clefs n'est pas cryptographique.
+- **Sauvegarde du trousseau.** Elle est chiffrée avec une clef par défaut gardée dans un fichier local (`diypg_defaut.key`), protégé seulement par les droits du système, sans mot de passe. Sous Windows, les droits 0600 ne s'appliquent pas aux ACL.
+- **Registre local.** La blockchain est un fichier sur la machine : pas de réseau ni de consensus entre plusieurs mineurs. Le mineur est tiré au hasard parmi cinq comptes fixes (`user1` à `user5`) et l'Institution. La difficulté est fixée à 4 et un bloc contient au plus 5 transactions.
+- **Mail.** L'envoi du Base64 par mail (`phase2_loann/email_sender.c`) n'est pas une commande de `diypg` : on joint le fichier produit par `bin-2b64` à un mail. Le mot de passe SMTP est lu dans la variable `DIYPG_SMTP_PASSWORD`, jamais écrit dans un fichier.
+- **Taille des fichiers.** La conversion Base64 lit le fichier entier en mémoire (le SHA-256, lui, le lit par morceaux de 4096 octets). Le chiffrement double la taille du fichier.
 
 ## Phase 2 — RSA avec GMP
 
@@ -338,13 +372,17 @@ Validée par le groupe. Elle définit :
 
 `table_chercher`, l'ajout, la suppression et la section binaire de la table sont dans `phase3_interprete/table_clefs.c`. `interprete_message` donne le texte de n'importe quel code.
 
+Tous les modules suivent la même convention, celle des codes d'Adam : une fonction qui peut échouer renvoie 0 en cas de succès, sinon un code négatif nommé. Chaque module a sa propre plage, si bien qu'un code dit d'où vient l'erreur. Les phases 1 et 2 (chiffrement, Base64, fichiers de clefs) partagent les codes `RSA_*`. Les fonctions qui répondent oui ou non (`keypair_valide`, `premier`…) renvoient 1 ou 0.
+
 | Codes | Valeurs | Origine |
 |---|---|---|
 | `RSA_SUCCES` / `CMD_SUCCES` / `CONTACTS_SUCCES` | 0 | succès |
-| `RSA_*` | -1 à -5 | chiffrement et fichiers (`phase1_adam/chiffrement.h`) |
+| `RSA_*` | -1 à -7 | phases 1 et 2 : chiffrement, Base64, fichiers de clefs (`phase1_adam/chiffrement.h`) |
 | `CMD_ERREUR_SYNTAXE`, `_ID_INCONNU`, `_TYPE`, `_PAS_DE_PRIVEE`, `_AMBIGU`, `_DOUBLON`, `_MEMOIRE`, `_FORMAT`, `_INCONNUE`, `_SIGNATURE` | -10 à -19 | interprète (`interpreteur.h`) |
 | `CONTACTS_*` | -20 à -30 | contacts (`phase3_adam/contacts.h`), texte avec `contacts_message_erreur` |
 | `BC_ERREUR_*` | -40 à -48 | blockchain et registre (`phase5_blockchain/bc.h`), texte avec `bc_message` |
+| `FILE_REQUETES_*` | -50 à -53 | file des requêtes de la phase 5 (`phase5_adam/file_requetes.h`), traduits en `BC_*` par le registre |
+| `MERKLE_*` | -60 à -61 | arbre de Merkle (`phase5_adam/merkle.h`) |
 | `CONTACTS_COMMANDE_INCONNUE` | 1 | commande à traiter par l'interprète V1 |
 
 L'interprète appelle d'abord `contacts_executer` d'Adam avec les mêmes `argc` et `argv`, puis les commandes V1 si le retour vaut 1. Détails dans [phase3_adam/README.md](phase3_adam/README.md).
