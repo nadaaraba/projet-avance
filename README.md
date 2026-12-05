@@ -175,16 +175,15 @@ Les fichiers utilisent le même format binaire, sans en-tête. Les fonctions `ch
 
 Les tableaux Base64 sont stricts, sans espaces. Pour les fichiers Base64, les espaces, tabulations et retours à la ligne sont retirés avant le décodage, afin de lire les sorties de la commande Unix. Une entrée Base64 invalide n'écrase pas la destination. Les conversions de fichiers Base64 chargent le fichier en mémoire ; une taille non représentable ou une allocation impossible produit une erreur.
 
-Les conventions de retour gardent les interfaces existantes :
+Toutes les fonctions de la phase 1 suivent la convention commune des codes d'Adam (`phase1_adam/chiffrement.h`) : `RSA_SUCCES` (0) en cas de succès, sinon un code négatif nommé (voir [Interface commune](#interface-commune--phase3_nadainterpreteurh)).
 
 | Fonctions | Succès | Échec |
 |---|---|---|
-| `gen_keypair`, `save_keypair`, `load_keypair` de Nada | 0 | -1 |
-| Fonctions de chiffrement d'Adam | `RSA_SUCCES`, soit 0 | Code négatif décrit dans `chiffrement.h` |
-| Conversions de fichiers Base64 de Loann | 0 | -1 |
-| `saveKeyPair`, `loadKeyPair`, `encryptFile`, `decryptFile` de Malek | 1 | 0 |
-| `test_base64` de Loann | 1 | 0 |
-| `tester_chiffrement_adam` | 0 | 1 |
+| `gen_keypair`, `save_keypair`, `load_keypair` de Nada | `RSA_SUCCES` | `RSA_ERREUR_PARAMETRE`, `_CLE`, `_FICHIER` ou `_FORMAT` |
+| Fonctions de chiffrement d'Adam | `RSA_SUCCES` | code négatif décrit dans `chiffrement.h` |
+| Conversions de fichiers Base64 de Loann | `RSA_SUCCES` | `RSA_ERREUR_PARAMETRE`, `_FICHIER`, `_FORMAT` ou `_MEMOIRE` |
+| `saveKeyPair`, `loadKeyPair`, `encryptFile`, `decryptFile` de Malek | `RSA_SUCCES` | le code de la fonction appelée |
+| Fonctions de test `test_base64` et `tester_chiffrement_adam` | 0 | 1 |
 
 Les fonctions conservées dans `phase1_malek/phase1.c` appellent les modules de Nada et d'Adam. Elles n'ont plus leur propre format de clefs ou de chiffre.
 
