@@ -55,12 +55,7 @@ jobs:
           fi
 
       - name: Test et compilation
-        run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            .\tester.cmd
-          else 
-            python3 tester.py
-          fi
+        run: python3 tester.py
       
       - name: Préparation des fichiers
         run: |
