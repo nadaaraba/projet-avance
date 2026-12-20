@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: linux, cc: gcc}
+          - { os: macos-15-intel, name: macos, cc: clang}
+          - { os: windows-latest, name: windows, cc: gcc}
+    runs-on: ${{matrix.os}}
+    timeout-minutes: 20
+    env:
+      CC: ${{matrix.cc}}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      
+      - name: Installer GMP
+        run: |
+          
+          if ["$RUNNER_OS" = "Linux"] then
+            sudo apt-get update && sudo apt-get install -y libgmp-dev
+          fi
+
+          if ["$RUNNER_OS" = "macOS"] then
+            brew install gmp
+          fi
+
+          if ["$RUNNER_OS" = "Windows"] then
+            C:/msys64/usr/bin/pacman.exe -S --noconfirm --needed mingw-w64-x86_64-gmp
+            echo 'GMP_PREFIX=C:\msys64\mingw64' >> "$GITHUB_ENV"
+          fi
+
+      - name: Test et compilation
+        run: |
+          if ["$RUNNER_OS" = "Windows"] then
+            .\tester.cmd
+          else 
+            python3 tester.py
+          fi
+      
+      - name: Préparation des fichiers
+        run: |
+          mkdir dist
+          if ["$RUNNER_OS" = "Windows"]; then
+            cp build/bin/diypg.exe dist/diypg-windows.exe
+            cp C:/msys64/mingw64/bin/libgmp-10.dll dist/
+          else
+            cp build/bin/diypg dist/diypg-${{ matrix.name }}
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diypg-${{matrix.name}}
+          path: dist/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Création de la release
+        env:
+          GH_TOKEN: ${{github.token}}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/* \
+            --repo "${{ github.repository }}" \
+            --title "${{ github.ref_name }}" \
+            --generate-notes
+
+      
+
+          
