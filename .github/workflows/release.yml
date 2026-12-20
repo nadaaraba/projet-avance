@@ -2,7 +2,7 @@ name: Release
 
 on:
   workflow_run:
-    workflows: ["Test de la phase 1"]
+    workflows: ["Tests phase 1"]
     types: [completed]
     branches: [phase5]
 
@@ -14,14 +14,14 @@ jobs:
     if: >
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push'
-      
+
     strategy:
       fail-fast: true
       matrix:
         include:
-          - { os: ubuntu-latest, name: linux, cc: gcc}
-          - { os: macos-15-intel, name: macos, cc: clang}
-          - { os: windows-latest, name: windows, cc: gcc}
+          - { os: ubuntu-latest, name: linux, cc: gcc }
+          - { os: macos-15-intel, name: macos, cc: clang }
+          - { os: windows-latest, name: windows, cc: gcc }
     runs-on: ${{matrix.os}}
     timeout-minutes: 20
     env:
@@ -41,22 +41,22 @@ jobs:
       - name: Installer GMP
         run: |
           
-          if ["$RUNNER_OS" = "Linux"] then
+          if [ "$RUNNER_OS" = "Linux" ]; then
             sudo apt-get update && sudo apt-get install -y libgmp-dev
           fi
 
-          if ["$RUNNER_OS" = "macOS"] then
+          if [ "$RUNNER_OS" = "macOS" ]; then
             brew install gmp
           fi
 
-          if ["$RUNNER_OS" = "Windows"] then
+          if [ "$RUNNER_OS" = "Windows" ]; then
             C:/msys64/usr/bin/pacman.exe -S --noconfirm --needed mingw-w64-x86_64-gmp
             echo 'GMP_PREFIX=C:\msys64\mingw64' >> "$GITHUB_ENV"
           fi
 
       - name: Test et compilation
         run: |
-          if ["$RUNNER_OS" = "Windows"] then
+          if [ "$RUNNER_OS" = "Windows" ]; then
             .\tester.cmd
           else 
             python3 tester.py
@@ -65,7 +65,7 @@ jobs:
       - name: Préparation des fichiers
         run: |
           mkdir dist
-          if ["$RUNNER_OS" = "Windows"]; then
+          if [ "$RUNNER_OS" = "Windows" ]; then
             cp build/bin/diypg.exe dist/diypg-windows.exe
             cp C:/msys64/mingw64/bin/libgmp-10.dll dist/
           else
